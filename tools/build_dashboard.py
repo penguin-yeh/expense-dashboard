@@ -335,6 +335,7 @@ function mkey(n){
  if(/^Apple|APPLE\.COM/.test(n))return'Apple';if(n.indexOf('國外交易服務費')>=0)return'國外交易服務費';
  if(n.indexOf('遠東百貨')>=0)return'遠東百貨';if(n.indexOf('全聯')>=0)return'全聯';if(n.indexOf('中油')>=0)return'台灣中油';
  if(n.indexOf('悠遊卡自動加值')>=0)return'悠遊卡自動加值';if(/ANTHROPIC|Anthropic/.test(n))return'Anthropic Claude';
+ if(n.indexOf('威秀')>=0)return'威秀影城';if(/^Steam\b|STEAMGAMES/i.test(n))return'Steam';
  if(/COUPANG|Coupang/.test(n))return'Coupang 酷澎';if(n.indexOf('麥當勞')>=0)return'麥當勞';
  return n.replace(/^(連支＊|連加＊|全支付﹘|優步－)/,'').replace(/\s*\(.*\)$/,'');
 }
