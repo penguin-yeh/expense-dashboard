@@ -520,7 +520,7 @@ function renderRecon(m){
    return '<button type="button" data-rf="'+x[0]+'" class="'+(reconFilter===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('');
   var items=r.items.filter(function(i){return reconFilter==='all'||i.status===reconFilter}).map(function(i){
    var k=decKey(r,i),d=rdec[k]||'';
-   var btns=[['keep','留','on-keep'],['del','刪','on-del'],['ok','正確','on-ok'],['bad','不正確','on-bad']].map(function(x){
+   var btns=[['keep','留','on-keep'],['del','刪','on-del'],['bad','不正確','on-bad']].map(function(x){
     return '<button type="button" data-dec="'+x[0]+'" data-k="'+esc(k)+'" class="'+(d===x[0]?x[2]:'')+'">'+x[1]+'</button>'}).join('');
    var sa=(i.statement_amount===undefined?i.amount:i.statement_amount),la=(i.ledger_amount===undefined?i.amount:i.ledger_amount);
    var cmp='<div class="cmp"><div class="side'+(sa===null?' none':'')+'"><span class="k">帳單金額</span><span class="v">'+(sa===null?'沒有':fmt(sa))+'</span></div><div class="vs">vs</div><div class="side'+(la===null?' none':'')+'"><span class="k">帳本金額</span><span class="v">'+(la===null?'沒有':fmt(la))+'</span></div>'+((sa!==null&&la!==null&&sa!==la)?'<div class="diff">差 '+fmt(Math.abs(sa-la))+'</div>':'')+'</div>';
@@ -532,7 +532,7 @@ function renderRecon(m){
   +'<div class="rt"><div class="k">差額</div><div class="v">'+fmt(ledger-r.statement_total)+'</div></div></div>'
   +'<div class="rlegend">'
   +'<div class="lg match"><span class="n">'+c.match+'</span><b>✓ Match</b><span>帳單有、帳本也有，金額相同</span></div>'
-  +'<div class="lg not_found"><span class="n">'+c.not_found+'</span><b>◐ Not found</b><span>帳單有、帳本原本沒有，已補進帳本；選留／正確＝保留補記，選刪＝移除</span></div>'
+  +'<div class="lg not_found"><span class="n">'+c.not_found+'</span><b>◐ Not found</b><span>帳單有、帳本原本沒有，已補進帳本；選留＝保留補記，選刪＝移除</span></div>'
   +'<div class="lg mismatch"><span class="n">'+c.mismatch+'</span><b>⚠ Mismatch</b><span>兩邊都有，但金額／日期／付款方式不同</span></div>'
   +'<div class="lg extra"><span class="n">'+c.extra+'</span><b>✕ Extra</b><span>帳本有、帳單上沒有</span></div></div>'
   +'<div class="rbar"><span>已標記 <b>'+Object.keys(rdec).length+'</b> 筆決定</span><button type="button" data-send="1">送出給 Muse 更新帳本</button><button type="button" class="ghost" data-copy="1">複製決定清單</button><button type="button" class="ghost" data-clear="1">清除標記</button></div>'
