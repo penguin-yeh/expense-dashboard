@@ -342,6 +342,9 @@ tr.cur td{background:var(--acc2);font-weight:600}
 .rlegend .lg span{font-size:.76rem;color:var(--mute);line-height:1.45;display:block;margin-top:2px}
 .rlegend .lg .n{float:right;font-size:1.05rem;font-weight:700;color:var(--ink)}
 .lg.match{border-left-color:#2f8f74}.lg.not_found{border-left-color:#7b5ea7}.lg.mismatch{border-left-color:#e8a13a}.lg.extra{border-left-color:#d9534f}
+
+.rnote{display:flex;gap:6px;margin-top:6px}
+.rnote input{flex:1;font:inherit;font-size:.85rem;border:1px solid #f0cd8f;border-radius:10px;padding:7px 10px;background:#fffdf6;color:var(--ink)}
 .note{font-size:.85rem;color:var(--mute);margin-top:12px}
 .filters{display:grid;grid-template-columns:1fr 1.6fr auto;gap:10px;margin:14px 0 6px}
 .filters select,.filters input{font:inherit;font-size:16px;width:100%;padding:8px 10px;border:1px solid #cfe0d8;border-radius:10px;background:#fff;color:var(--ink)}
@@ -504,7 +507,8 @@ function renderBills(m){
 
 var reconFilter='all';
 var rdec={};try{rdec=JSON.parse(localStorage.getItem('recon-decisions')||'{}')}catch(_){}
-function saveDec(){try{localStorage.setItem('recon-decisions',JSON.stringify(rdec))}catch(_){}}
+function saveDec(){try{localStorage.setItem('recon-decisions',JSON.stringify(rdec));localStorage.setItem('recon-decision-notes',JSON.stringify(rnotes))}catch(_){}}
+var rnotes={};try{rnotes=JSON.parse(localStorage.getItem('recon-decision-notes')||'{}')}catch(_){}
 function decKey(r,i){return r.ym+'|'+i.date+'|'+i.merchant+'|'+i.amount}
 
 function renderRecon(m){
@@ -524,6 +528,7 @@ function renderRecon(m){
     return '<button type="button" data-dec="'+x[0]+'" data-k="'+esc(k)+'" class="'+(d===x[0]?x[2]:'')+'">'+x[1]+'</button>'}).join('');
    var sa=(i.statement_amount===undefined?i.amount:i.statement_amount),la=(i.ledger_amount===undefined?i.amount:i.ledger_amount);
    var cmp='<div class="cmp"><div class="side'+(sa===null?' none':'')+'"><span class="k">帳單金額</span><span class="v">'+(sa===null?'沒有':fmt(sa))+'</span></div><div class="vs">vs</div><div class="side'+(la===null?' none':'')+'"><span class="k">帳本金額</span><span class="v">'+(la===null?'沒有':fmt(la))+'</span></div>'+((sa!==null&&la!==null&&sa!==la)?'<div class="diff">差 '+fmt(Math.abs(sa-la))+'</div>':'')+'</div>';
+   var noteBox=(d==='bad')?'<div class="rnote" style="grid-column:2/-1"><input type="text" data-note="'+esc(k)+'" placeholder="哪裡不正確？例如金額應該是 500、商家打錯、這不是我刷的" value="'+esc(rnotes[k]||'')+'"></div>':'';
    return '<div class="ritem '+i.status+(d?' decided':'')+'"><div class="rd">'+md(i.date)+'</div><div class="rm">'+esc(i.merchant)+(i.note?'<span class="rn">'+esc(i.note)+'</span>':'')+'</div>'+cmp+'<span class="st '+i.status+'">'+lab[i.status]+'</span><div class="rdec" style="grid-column:2/-1">'+btns+'</div></div>'}).join('');
   return '<div class="recon"><div class="rtop"><div><div class="ris">'+esc(r.issuer)+'・'+parseInt(r.ym.slice(5),10)+' 月帳單對帳</div><div class="rpd">'+esc(r.period||'')+(r.checked?'・對帳日 '+esc(r.checked):'')+'</div></div><span class="chip '+(totalMatch?'ok':'warn')+'">'+(totalMatch?'總金額對得上 ✓':'總金額對不上')+'</span></div>'
   +'<div class="rtotal"><div class="rt"><div class="k">帳單總金額</div><div class="v">'+fmt(r.statement_total)+'</div></div>'
@@ -541,10 +546,11 @@ function renderRecon(m){
  [].forEach.call(box.querySelectorAll('[data-rf]'),function(b){b.addEventListener('click',function(){reconFilter=b.dataset.rf;renderRecon(m)})});
  [].forEach.call(box.querySelectorAll('[data-dec]'),function(b){b.addEventListener('click',function(){
   var k=b.dataset.k;if(rdec[k]===b.dataset.dec)delete rdec[k];else rdec[k]=b.dataset.dec;saveDec();renderRecon(m)})});
+ [].forEach.call(box.querySelectorAll('[data-note]'),function(inp){inp.addEventListener('input',function(){rnotes[inp.dataset.note]=inp.value;saveDec()})});
  function decText(){
   var lab2={keep:'留',del:'刪',ok:'正確',bad:'不正確'};
   return 'Recon decisions (update ledger)\n'+Object.keys(rdec).sort().map(function(k){
-   var p=k.split('|');return '- ['+lab2[rdec[k]]+'] '+p[0]+' '+p[1]+' '+p[2]+' NT$'+p[3]}).join('\n');
+   var p=k.split('|');return '- ['+lab2[rdec[k]]+'] '+p[0]+' '+p[1]+' '+p[2]+' NT$'+p[3]+(rnotes[k]?'｜說明：'+rnotes[k]:'')}).join('\n');
  }
  var sb=box.querySelector('[data-send]');if(sb)sb.addEventListener('click',function(){
   if(!Object.keys(rdec).length){alert('還沒標記任何一筆');return}
@@ -552,7 +558,7 @@ function renderRecon(m){
  var cb=box.querySelector('[data-copy]');if(cb)cb.addEventListener('click',function(){
   if(!Object.keys(rdec).length){alert('還沒標記任何一筆');return}
   if(navigator.clipboard)navigator.clipboard.writeText(decText()).then(function(){cb.textContent='已複製 ✓'})});
- var cl=box.querySelector('[data-clear]');if(cl)cl.addEventListener('click',function(){rdec={};saveDec();renderRecon(m)});
+ var cl=box.querySelector('[data-clear]');if(cl)cl.addEventListener('click',function(){rdec={};rnotes={};saveDec();renderRecon(m)});
 
 }
 function renderTx(){
