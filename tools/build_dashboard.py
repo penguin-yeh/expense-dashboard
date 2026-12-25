@@ -88,7 +88,7 @@ def load_rows():
     with open(os.path.join(DATA, "ledger.csv"), encoding="utf-8-sig") as fh:
         for r in csv.DictReader(fh):
             a = r["amount"].strip()
-            rows.append([r["date"], mask(strip_cards(r["merchant"])), float(a) if a else None,
+            rows.append([r["date"], mask(strip_cards(r["merchant"])), float(a) if a else 沒有,
                          r["currency"] or "TWD", r["category"] if r["category"] in CATS else "其他",
                          pay_label(r["payment_method"])])
     rows.sort(key=lambda t: t[0])
@@ -114,7 +114,7 @@ def zh(s):
 
 
 def _fmt_nt(v):
-    if v is None:
+    if v is 沒有:
         return "金額待確認"
     if isinstance(v, (int, float)):
         return "NT$" + f"{int(v):,}"
@@ -161,9 +161,9 @@ def load_bills():
             st, tone = "待自動扣款", "warn"
         else:
             st, tone = "待繳", "warn"
-        if amount is None and amount_text:
+        if amount is 沒有 and amount_text:
             total, extra = amount_text, ""
-        elif amount is None:
+        elif amount is 沒有:
             total, extra = "金額待確認", ""
         else:
             total, extra = _fmt_nt(amount), amount_text
@@ -183,7 +183,7 @@ def load_bills():
             paid_disp = "尚未扣款"
         else:
             paid_disp = "未繳"
-        min_disp = "—" if minimum is None else _fmt_nt(minimum)
+        min_disp = "—" if minimum is 沒有 else _fmt_nt(minimum)
         bills.append({
             "ym": ym, "issuer": issuer, "period": period, "total": total, "extra": extra,
             "min": min_disp, "due": _fmt_due(due_iso, due_approx) if due_iso else "—",
@@ -516,42 +516,42 @@ function renderRecon(m){
   var ledger=r.items.reduce(function(s,i){return s+i.amount},0);
   var totalMatch=(r.parsed_total===undefined||r.parsed_total===r.statement_total);
   var lab={match:'✓ Match',mismatch:'⚠ Mismatch',not_found:'◐ Not found',extra:'✕ Extra'};
-  var seg=[['all','All '+r.items.length],['match','✓ Match '+c.match],['mismatch','⚠ Mismatch '+c.mismatch],['not_found','◐ Not found（帳單有帳本沒有）'+c.not_found],['extra','✕ Extra（帳單沒有）'+c.extra]].map(function(x){
+  var seg=[['all','全部 '+r.items.length],['match','✓ Match '+c.match],['mismatch','⚠ Mismatch '+c.mismatch],['not_found','◐ Not found（帳單有帳本沒有）'+c.not_found],['extra','✕ Extra（帳單沒有）'+c.extra]].map(function(x){
    return '<button type="button" data-rf="'+x[0]+'" class="'+(reconFilter===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('');
   var items=r.items.filter(function(i){return reconFilter==='all'||i.status===reconFilter}).map(function(i){
    var k=decKey(r,i),d=rdec[k]||'';
-   var btns=[['keep','Keep','on-keep'],['del','Delete','on-del'],['ok','Correct','on-ok'],['bad','Wrong','on-bad']].map(function(x){
+   var btns=[['keep','留','on-keep'],['del','刪','on-del'],['ok','正確','on-ok'],['bad','不正確','on-bad']].map(function(x){
     return '<button type="button" data-dec="'+x[0]+'" data-k="'+esc(k)+'" class="'+(d===x[0]?x[2]:'')+'">'+x[1]+'</button>'}).join('');
    var sa=(i.statement_amount===undefined?i.amount:i.statement_amount),la=(i.ledger_amount===undefined?i.amount:i.ledger_amount);
-   var cmp='<div class="cmp"><div class="side'+(sa===null?' none':'')+'"><span class="k">Statement</span><span class="v">'+(sa===null?'None':fmt(sa))+'</span></div><div class="vs">vs</div><div class="side'+(la===null?' none':'')+'"><span class="k">Ledger</span><span class="v">'+(la===null?'None':fmt(la))+'</span></div>'+((sa!==null&&la!==null&&sa!==la)?'<div class="diff">Diff '+fmt(Math.abs(sa-la))+'</div>':'')+'</div>';
+   var cmp='<div class="cmp"><div class="side'+(sa===null?' none':'')+'"><span class="k">帳單金額</span><span class="v">'+(sa===null?'沒有':fmt(sa))+'</span></div><div class="vs">vs</div><div class="side'+(la===null?' none':'')+'"><span class="k">帳本金額</span><span class="v">'+(la===null?'沒有':fmt(la))+'</span></div>'+((sa!==null&&la!==null&&sa!==la)?'<div class="diff">差 '+fmt(Math.abs(sa-la))+'</div>':'')+'</div>';
    return '<div class="ritem '+i.status+(d?' decided':'')+'"><div class="rd">'+md(i.date)+'</div><div class="rm">'+esc(i.merchant)+(i.note?'<span class="rn">'+esc(i.note)+'</span>':'')+'</div>'+cmp+'<span class="st '+i.status+'">'+lab[i.status]+'</span><div class="rdec" style="grid-column:2/-1">'+btns+'</div></div>'}).join('');
-  return '<div class="recon"><div class="rtop"><div><div class="ris">'+esc(r.issuer)+'・'+parseInt(r.ym.slice(5),10)+' 月帳單對帳</div><div class="rpd">'+esc(r.period||'')+(r.checked?'・對帳日 '+esc(r.checked):'')+'</div></div><span class="chip '+(totalMatch?'ok':'warn')+'">'+(totalMatch?'Total match ✓':'Total mismatch')+'</span></div>'
-  +'<div class="rtotal"><div class="rt"><div class="k">Statement total</div><div class="v">'+fmt(r.statement_total)+'</div></div>'
-  +'<div class="rt '+(totalMatch?'matchbox':'badbox')+'"><div class="k">Parsed total</div><div class="v">'+fmt(r.parsed_total!==undefined?r.parsed_total:r.statement_total)+'</div></div>'
-  +'<div class="rt"><div class="k">Ledger total</div><div class="v">'+fmt(ledger)+'</div></div>'
-  +'<div class="rt"><div class="k">Difference</div><div class="v">'+fmt(ledger-r.statement_total)+'</div></div></div>'
+  return '<div class="recon"><div class="rtop"><div><div class="ris">'+esc(r.issuer)+'・'+parseInt(r.ym.slice(5),10)+' 月帳單對帳</div><div class="rpd">'+esc(r.period||'')+(r.checked?'・對帳日 '+esc(r.checked):'')+'</div></div><span class="chip '+(totalMatch?'ok':'warn')+'">'+(totalMatch?'總金額對得上 ✓':'總金額對不上')+'</span></div>'
+  +'<div class="rtotal"><div class="rt"><div class="k">帳單總金額</div><div class="v">'+fmt(r.statement_total)+'</div></div>'
+  +'<div class="rt '+(totalMatch?'matchbox':'badbox')+'"><div class="k">逐筆解析合計</div><div class="v">'+fmt(r.parsed_total!==undefined?r.parsed_total:r.statement_total)+'</div></div>'
+  +'<div class="rt"><div class="k">帳本此期合計</div><div class="v">'+fmt(ledger)+'</div></div>'
+  +'<div class="rt"><div class="k">差額</div><div class="v">'+fmt(ledger-r.statement_total)+'</div></div></div>'
   +'<div class="rlegend">'
-  +'<div class="lg match"><span class="n">'+c.match+'</span><b>✓ Match</b><span>On statement and in ledger, same amount</span></div>'
-  +'<div class="lg not_found"><span class="n">'+c.not_found+'</span><b>◐ Not found</b><span>On statement, missing from ledger, added</span></div>'
-  +'<div class="lg mismatch"><span class="n">'+c.mismatch+'</span><b>⚠ Mismatch</b><span>Both sides, amount/date/method differs</span></div>'
-  +'<div class="lg extra"><span class="n">'+c.extra+'</span><b>✕ Extra</b><span>In ledger, not on statement</span></div></div>'
-  +'<div class="rbar"><span>Marked <b>'+Object.keys(rdec).length+'</b> decisions</span><button type="button" data-send="1">Send to Muse</button><button type="button" class="ghost" data-copy="1">Copy list</button><button type="button" class="ghost" data-clear="1">Clear</button></div>'
-  +'<div class="rseg">'+seg+'</div><div>'+(items||'<div class="empty">No items</div>')+'</div></div>';
+  +'<div class="lg match"><span class="n">'+c.match+'</span><b>✓ Match</b><span>帳單有、帳本也有，金額相同</span></div>'
+  +'<div class="lg not_found"><span class="n">'+c.not_found+'</span><b>◐ Not found</b><span>帳單有、帳本原本沒有，對帳補記</span></div>'
+  +'<div class="lg mismatch"><span class="n">'+c.mismatch+'</span><b>⚠ Mismatch</b><span>兩邊都有，但金額／日期／付款方式不同</span></div>'
+  +'<div class="lg extra"><span class="n">'+c.extra+'</span><b>✕ Extra</b><span>帳本有、帳單上沒有</span></div></div>'
+  +'<div class="rbar"><span>已標記 <b>'+Object.keys(rdec).length+'</b> 筆決定</span><button type="button" data-send="1">送出給 Muse 更新帳本</button><button type="button" class="ghost" data-copy="1">複製決定清單</button><button type="button" class="ghost" data-clear="1">清除標記</button></div>'
+  +'<div class="rseg">'+seg+'</div><div>'+(items||'<div class="empty">這個狀態沒有項目</div>')+'</div></div>';
  }).join('');
  [].forEach.call(box.querySelectorAll('[data-rf]'),function(b){b.addEventListener('click',function(){reconFilter=b.dataset.rf;renderRecon(m)})});
  [].forEach.call(box.querySelectorAll('[data-dec]'),function(b){b.addEventListener('click',function(){
   var k=b.dataset.k;if(rdec[k]===b.dataset.dec)delete rdec[k];else rdec[k]=b.dataset.dec;saveDec();renderRecon(m)})});
  function decText(){
-  var lab2={keep:'Keep',del:'Delete',ok:'Correct',bad:'Wrong'};
+  var lab2={keep:'留',del:'刪',ok:'正確',bad:'不正確'};
   return 'Recon decisions (update ledger)\n'+Object.keys(rdec).sort().map(function(k){
    var p=k.split('|');return '- ['+lab2[rdec[k]]+'] '+p[0]+' '+p[1]+' '+p[2]+' NT$'+p[3]}).join('\n');
  }
  var sb=box.querySelector('[data-send]');if(sb)sb.addEventListener('click',function(){
-  if(!Object.keys(rdec).length){alert('Nothing marked yet');return}
+  if(!Object.keys(rdec).length){alert('還沒標記任何一筆');return}
   location.href='mailto:penguinyeh@muse.ai?subject='+encodeURIComponent('對帳決定')+'&body='+encodeURIComponent(decText())});
  var cb=box.querySelector('[data-copy]');if(cb)cb.addEventListener('click',function(){
-  if(!Object.keys(rdec).length){alert('Nothing marked yet');return}
-  if(navigator.clipboard)navigator.clipboard.writeText(decText()).then(function(){cb.textContent='Copied ✓'})});
+  if(!Object.keys(rdec).length){alert('還沒標記任何一筆');return}
+  if(navigator.clipboard)navigator.clipboard.writeText(decText()).then(function(){cb.textContent='已複製 ✓'})});
  var cl=box.querySelector('[data-clear]');if(cl)cl.addEventListener('click',function(){rdec={};saveDec();renderRecon(m)});
 
 }
@@ -639,7 +639,7 @@ def build():
     rows = load_rows()
     bills, asof = load_bills()
     # watch notes (computed over the whole ledger)
-    twd = [t for t in rows if t[3] == "TWD" and t[2] is not None]
+    twd = [t for t in rows if t[3] == "TWD" and t[2] is not 沒有]
     kuro = [t for t in twd if re.search(r"KURO|WUTHERING", t[1], re.I)]
     fees = sum(t[2] for t in twd if "國外交易服務費" in t[1])
     watch = []
@@ -651,7 +651,7 @@ def build():
     if fees:
         watch.append(f"國外交易服務費累計 NT${fees:,.0f}。")
     for t in rows:
-        if t[2] is None:
+        if t[2] is 沒有:
             watch.append(f"{int(t[0][5:7])}/{int(t[0][8:])} {t[1]} 金額未知，等對帳單補上。")
 
 
@@ -697,7 +697,7 @@ def kdf(pw, salt):
 
 def seal(key, data):
     iv = secrets.token_bytes(12)
-    return {"iv": b64(iv), "ct": b64(AESGCM(key).encrypt(iv, data, None))}
+    return {"iv": b64(iv), "ct": b64(AESGCM(key).encrypt(iv, data, 沒有))}
 
 
 def remember_salt(site_file):
