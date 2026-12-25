@@ -515,8 +515,8 @@ function renderRecon(m){
   var c={match:0,mismatch:0,not_found:0,extra:0};r.items.forEach(function(i){c[i.status]++});
   var ledger=r.items.reduce(function(s,i){return s+i.amount},0);
   var totalMatch=(r.parsed_total===undefined||r.parsed_total===r.statement_total);
-  var lab={match:'✓ MATCH 對得上',mismatch:'⚠ 不 MATCH 對不齊',not_found:'◐ NOT FOUND 帳本缺',extra:'✕ 帳本多出'};
-  var seg=[['all','全部 '+r.items.length],['match','✓ Match '+c.match],['mismatch','⚠ 不 match '+c.mismatch],['not_found','◐ Not found（帳單有帳本沒有）'+c.not_found],['extra','✕ 帳本多出（帳單沒有）'+c.extra]].map(function(x){
+  var lab={match:'✓ 對得上',mismatch:'⚠ 對不齊',not_found:'◐ 帳本缺',extra:'✕ 帳本多出'};
+  var seg=[['all','全部 '+r.items.length],['match','✓ 對得上 '+c.match],['mismatch','⚠ 對不齊 '+c.mismatch],['not_found','◐ 帳本缺（帳單有帳本沒有）'+c.not_found],['extra','✕ 帳本多出（帳單沒有）'+c.extra]].map(function(x){
    return '<button type="button" data-rf="'+x[0]+'" class="'+(reconFilter===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('');
   var items=r.items.filter(function(i){return reconFilter==='all'||i.status===reconFilter}).map(function(i){
    var k=decKey(r,i),d=rdec[k]||'';
@@ -525,15 +525,15 @@ function renderRecon(m){
    var sa=(i.statement_amount===undefined?i.amount:i.statement_amount),la=(i.ledger_amount===undefined?i.amount:i.ledger_amount);
    var cmp='<div class="cmp"><div class="side'+(sa===null?' none':'')+'"><span class="k">帳單金額</span><span class="v">'+(sa===null?'— 沒有':fmt(sa))+'</span></div><div class="vs">vs</div><div class="side'+(la===null?' none':'')+'"><span class="k">帳本金額</span><span class="v">'+(la===null?'— 沒有':fmt(la))+'</span></div>'+((sa!==null&&la!==null&&sa!==la)?'<div class="diff">差 '+fmt(Math.abs(sa-la))+'</div>':'')+'</div>';
    return '<div class="ritem '+i.status+(d?' decided':'')+'"><div class="rd">'+md(i.date)+'</div><div class="rm">'+esc(i.merchant)+(i.note?'<span class="rn">'+esc(i.note)+'</span>':'')+'</div>'+cmp+'<span class="st '+i.status+'">'+lab[i.status]+'</span><div class="rdec" style="grid-column:2/-1">'+btns+'</div></div>'}).join('');
-  return '<div class="recon"><div class="rtop"><div><div class="ris">'+esc(r.issuer)+'・'+parseInt(r.ym.slice(5),10)+' 月帳單對帳</div><div class="rpd">'+esc(r.period||'')+(r.checked?'・對帳日 '+esc(r.checked):'')+'</div></div><span class="chip '+(totalMatch?'ok':'warn')+'">'+(totalMatch?'總金額 MATCH ✓':'總金額不 MATCH')+'</span></div>'
+  return '<div class="recon"><div class="rtop"><div><div class="ris">'+esc(r.issuer)+'・'+parseInt(r.ym.slice(5),10)+' 月帳單對帳</div><div class="rpd">'+esc(r.period||'')+(r.checked?'・對帳日 '+esc(r.checked):'')+'</div></div><span class="chip '+(totalMatch?'ok':'warn')+'">'+(totalMatch?'總金額對得上 ✓':'總金額對不上')+'</span></div>'
   +'<div class="rtotal"><div class="rt"><div class="k">帳單總金額</div><div class="v">'+fmt(r.statement_total)+'</div></div>'
   +'<div class="rt '+(totalMatch?'matchbox':'badbox')+'"><div class="k">逐筆解析合計</div><div class="v">'+fmt(r.parsed_total!==undefined?r.parsed_total:r.statement_total)+'</div></div>'
   +'<div class="rt"><div class="k">帳本此期合計（含分攤自付額）</div><div class="v">'+fmt(ledger)+'</div></div>'
   +'<div class="rt"><div class="k">差額（分攤／小額等已標記）</div><div class="v">'+fmt(ledger-r.statement_total)+'</div></div></div>'
   +'<div class="rlegend">'
-  +'<div class="lg match"><span class="n">'+c.match+'</span><b>✓ MATCH 對得上</b><span>帳單有、帳本也有，金額相同</span></div>'
-  +'<div class="lg not_found"><span class="n">'+c.not_found+'</span><b>◐ NOT FOUND 帳本缺</b><span>帳單有、帳本原本沒有，對帳補記</span></div>'
-  +'<div class="lg mismatch"><span class="n">'+c.mismatch+'</span><b>⚠ 不 MATCH 對不齊</b><span>兩邊都有，但金額／日期／付款方式不同</span></div>'
+  +'<div class="lg match"><span class="n">'+c.match+'</span><b>✓ 對得上</b><span>帳單有、帳本也有，金額相同</span></div>'
+  +'<div class="lg not_found"><span class="n">'+c.not_found+'</span><b>◐ 帳本缺</b><span>帳單有、帳本原本沒有，對帳補記</span></div>'
+  +'<div class="lg mismatch"><span class="n">'+c.mismatch+'</span><b>⚠ 對不齊</b><span>兩邊都有，但金額／日期／付款方式不同</span></div>'
   +'<div class="lg extra"><span class="n">'+c.extra+'</span><b>✕ 帳本多出</b><span>帳本有、帳單上沒有</span></div></div>'
   +'<div class="rbar"><span>已標記 <b>'+Object.keys(rdec).length+'</b> 筆決定（留／刪／正確／不正確）</span><button type="button" data-send="1">送出給 Muse 更新帳本</button><button type="button" class="ghost" data-copy="1">複製決定清單</button><button type="button" class="ghost" data-clear="1">清除標記</button></div>'
   +'<div class="rseg">'+seg+'</div><div>'+(items||'<div class="empty">這個狀態沒有項目</div>')+'</div></div>';
