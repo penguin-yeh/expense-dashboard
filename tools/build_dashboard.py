@@ -306,13 +306,13 @@ tr.cur td{background:var(--acc2);font-weight:600}
 .rseg button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .ritem{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;padding:9px 10px;border-bottom:1px solid var(--line);border-left:4px solid transparent;border-radius:6px}
 .ritem:last-child{border-bottom:0}
-.ritem.match{border-left-color:#2f8f74}.ritem.mismatch{border-left-color:#e8a13a;background:#fffaf0}.ritem.not_found{border-left-color:#d9534f;background:#fdf3f2}
+.ritem.match{border-left-color:#2f8f74}.ritem.mismatch{border-left-color:#e8a13a;background:#fffaf0}.ritem.not_found{border-left-color:#7b5ea7;background:#f6f2fb}.ritem.extra{border-left-color:#d9534f;background:#fdf3f2}
 .ritem .rd{color:var(--mute);font-size:.82rem;font-variant-numeric:tabular-nums}
 .ritem .rm{min-width:0;font-size:.92rem;overflow-wrap:anywhere}
 .ritem .rn{display:block;font-size:.74rem;color:var(--mute);margin-top:1px}
 .ritem .ra{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .st{font-size:.7rem;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;letter-spacing:.03em}
-.st.match{background:#dff2e8;color:#14634c}.st.mismatch{background:#fdeeda;color:#9a6206}.st.not_found{background:#fbe3e1;color:#b03a36}
+.st.match{background:#dff2e8;color:#14634c}.st.mismatch{background:#fdeeda;color:#9a6206}.st.not_found{background:#e9e1f5;color:#5b4390}.st.extra{background:#fbe3e1;color:#b03a36}
 @media (max-width:600px){.ritem{grid-template-columns:3em minmax(0,1fr) auto}.ritem .st{grid-column:2;justify-self:start}}
 .note{font-size:.85rem;color:var(--mute);margin-top:12px}
 .filters{display:grid;grid-template-columns:1fr 1.6fr auto;gap:10px;margin:14px 0 6px}
@@ -480,11 +480,11 @@ function renderRecon(m){
  var list=(D.recon||[]).filter(function(r){return r.ym===m});
  if(!list.length){box.innerHTML='<div class="empty" style="background:#fff;border:1px solid var(--line);border-radius:14px">這個月還沒有對帳紀錄</div>';return}
  box.innerHTML=list.map(function(r,ri){
-  var c={match:0,mismatch:0,not_found:0};r.items.forEach(function(i){c[i.status]++});
+  var c={match:0,mismatch:0,not_found:0,extra:0};r.items.forEach(function(i){c[i.status]++});
   var ledger=r.items.reduce(function(s,i){return s+i.amount},0);
   var totalMatch=(r.parsed_total===undefined||r.parsed_total===r.statement_total);
-  var lab={match:'✓ MATCH',mismatch:'⚠ 不 MATCH',not_found:'✕ NOT FOUND'};
-  var seg=[['all','全部 '+r.items.length],['match','✓ Match '+c.match],['mismatch','⚠ 不 match '+c.mismatch],['not_found','✕ Not found '+c.not_found]].map(function(x){
+  var lab={match:'✓ MATCH',mismatch:'⚠ 不 MATCH',not_found:'◐ NOT FOUND・帳本缺',extra:'✕ 帳本多出'};
+  var seg=[['all','全部 '+r.items.length],['match','✓ Match '+c.match],['mismatch','⚠ 不 match '+c.mismatch],['not_found','◐ Not found（帳單有帳本沒有）'+c.not_found],['extra','✕ 帳本多出（帳單沒有）'+c.extra]].map(function(x){
    return '<button type="button" data-rf="'+x[0]+'" class="'+(reconFilter===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('');
   var items=r.items.filter(function(i){return reconFilter==='all'||i.status===reconFilter}).map(function(i){
    return '<div class="ritem '+i.status+'"><div class="rd">'+md(i.date)+'</div><div class="rm">'+esc(i.merchant)+(i.note?'<span class="rn">'+esc(i.note)+'</span>':'')+'</div><div class="ra">'+fmt(i.amount)+'</div><span class="st '+i.status+'">'+lab[i.status]+'</span></div>'}).join('');
