@@ -515,26 +515,26 @@ function renderRecon(m){
   var c={match:0,mismatch:0,not_found:0,extra:0};r.items.forEach(function(i){c[i.status]++});
   var ledger=r.items.reduce(function(s,i){return s+i.amount},0);
   var totalMatch=(r.parsed_total===undefined||r.parsed_total===r.statement_total);
-  var lab={match:'✓ MATCH',mismatch:'⚠ MISMATCH',not_found:'◐ NOT FOUND',extra:'✕ EXTRA'};
-  var seg=[['all','ALL '+r.items.length],['match','✓ MATCH '+c.match],['mismatch','⚠ MISMATCH '+c.mismatch],['not_found','◐ NOT FOUND（帳單有帳本沒有）'+c.not_found],['extra','✕ EXTRA（帳單沒有）'+c.extra]].map(function(x){
+  var lab={match:'✓ Match',mismatch:'⚠ Mismatch',not_found:'◐ Not found',extra:'✕ Extra'};
+  var seg=[['all','All '+r.items.length],['match','✓ Match '+c.match],['mismatch','⚠ Mismatch '+c.mismatch],['not_found','◐ Not found（帳單有帳本沒有）'+c.not_found],['extra','✕ Extra（帳單沒有）'+c.extra]].map(function(x){
    return '<button type="button" data-rf="'+x[0]+'" class="'+(reconFilter===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('');
   var items=r.items.filter(function(i){return reconFilter==='all'||i.status===reconFilter}).map(function(i){
    var k=decKey(r,i),d=rdec[k]||'';
-   var btns=[['keep','KEEP','on-keep'],['del','DELETE','on-del'],['ok','CORRECT','on-ok'],['bad','WRONG','on-bad']].map(function(x){
+   var btns=[['keep','Keep','on-keep'],['del','Delete','on-del'],['ok','Correct','on-ok'],['bad','Wrong','on-bad']].map(function(x){
     return '<button type="button" data-dec="'+x[0]+'" data-k="'+esc(k)+'" class="'+(d===x[0]?x[2]:'')+'">'+x[1]+'</button>'}).join('');
    var sa=(i.statement_amount===undefined?i.amount:i.statement_amount),la=(i.ledger_amount===undefined?i.amount:i.ledger_amount);
-   var cmp='<div class="cmp"><div class="side'+(sa===null?' none':'')+'"><span class="k">STATEMENT</span><span class="v">'+(sa===null?'— none':fmt(sa))+'</span></div><div class="vs">vs</div><div class="side'+(la===null?' none':'')+'"><span class="k">LEDGER</span><span class="v">'+(la===null?'— none':fmt(la))+'</span></div>'+((sa!==null&&la!==null&&sa!==la)?'<div class="diff">DIFF '+fmt(Math.abs(sa-la))+'</div>':'')+'</div>';
+   var cmp='<div class="cmp"><div class="side'+(sa===null?' none':'')+'"><span class="k">Statement</span><span class="v">'+(sa===null?'None':fmt(sa))+'</span></div><div class="vs">vs</div><div class="side'+(la===null?' none':'')+'"><span class="k">Ledger</span><span class="v">'+(la===null?'None':fmt(la))+'</span></div>'+((sa!==null&&la!==null&&sa!==la)?'<div class="diff">Diff '+fmt(Math.abs(sa-la))+'</div>':'')+'</div>';
    return '<div class="ritem '+i.status+(d?' decided':'')+'"><div class="rd">'+md(i.date)+'</div><div class="rm">'+esc(i.merchant)+(i.note?'<span class="rn">'+esc(i.note)+'</span>':'')+'</div>'+cmp+'<span class="st '+i.status+'">'+lab[i.status]+'</span><div class="rdec" style="grid-column:2/-1">'+btns+'</div></div>'}).join('');
-  return '<div class="recon"><div class="rtop"><div><div class="ris">'+esc(r.issuer)+'・'+parseInt(r.ym.slice(5),10)+' 月帳單對帳</div><div class="rpd">'+esc(r.period||'')+(r.checked?'・對帳日 '+esc(r.checked):'')+'</div></div><span class="chip '+(totalMatch?'ok':'warn')+'">'+(totalMatch?'TOTAL MATCH ✓':'TOTAL MISMATCH')+'</span></div>'
-  +'<div class="rtotal"><div class="rt"><div class="k">STATEMENT TOTAL</div><div class="v">'+fmt(r.statement_total)+'</div></div>'
-  +'<div class="rt '+(totalMatch?'matchbox':'badbox')+'"><div class="k">PARSED TOTAL</div><div class="v">'+fmt(r.parsed_total!==undefined?r.parsed_total:r.statement_total)+'</div></div>'
-  +'<div class="rt"><div class="k">LEDGER TOTAL</div><div class="v">'+fmt(ledger)+'</div></div>'
-  +'<div class="rt"><div class="k">DIFFERENCE</div><div class="v">'+fmt(ledger-r.statement_total)+'</div></div></div>'
+  return '<div class="recon"><div class="rtop"><div><div class="ris">'+esc(r.issuer)+'・'+parseInt(r.ym.slice(5),10)+' 月帳單對帳</div><div class="rpd">'+esc(r.period||'')+(r.checked?'・對帳日 '+esc(r.checked):'')+'</div></div><span class="chip '+(totalMatch?'ok':'warn')+'">'+(totalMatch?'Total match ✓':'Total mismatch')+'</span></div>'
+  +'<div class="rtotal"><div class="rt"><div class="k">Statement total</div><div class="v">'+fmt(r.statement_total)+'</div></div>'
+  +'<div class="rt '+(totalMatch?'matchbox':'badbox')+'"><div class="k">Parsed total</div><div class="v">'+fmt(r.parsed_total!==undefined?r.parsed_total:r.statement_total)+'</div></div>'
+  +'<div class="rt"><div class="k">Ledger total</div><div class="v">'+fmt(ledger)+'</div></div>'
+  +'<div class="rt"><div class="k">Difference</div><div class="v">'+fmt(ledger-r.statement_total)+'</div></div></div>'
   +'<div class="rlegend">'
-  +'<div class="lg match"><span class="n">'+c.match+'</span><b>✓ MATCH</b><span>On statement and in ledger, same amount</span></div>'
-  +'<div class="lg not_found"><span class="n">'+c.not_found+'</span><b>◐ NOT FOUND</b><span>On statement, missing from ledger, added</span></div>'
-  +'<div class="lg mismatch"><span class="n">'+c.mismatch+'</span><b>⚠ MISMATCH</b><span>Both sides, amount/date/method differs</span></div>'
-  +'<div class="lg extra"><span class="n">'+c.extra+'</span><b>✕ EXTRA</b><span>In ledger, not on statement</span></div></div>'
+  +'<div class="lg match"><span class="n">'+c.match+'</span><b>✓ Match</b><span>On statement and in ledger, same amount</span></div>'
+  +'<div class="lg not_found"><span class="n">'+c.not_found+'</span><b>◐ Not found</b><span>On statement, missing from ledger, added</span></div>'
+  +'<div class="lg mismatch"><span class="n">'+c.mismatch+'</span><b>⚠ Mismatch</b><span>Both sides, amount/date/method differs</span></div>'
+  +'<div class="lg extra"><span class="n">'+c.extra+'</span><b>✕ Extra</b><span>In ledger, not on statement</span></div></div>'
   +'<div class="rbar"><span>Marked <b>'+Object.keys(rdec).length+'</b> decisions</span><button type="button" data-send="1">Send to Muse</button><button type="button" class="ghost" data-copy="1">Copy list</button><button type="button" class="ghost" data-clear="1">Clear</button></div>'
   +'<div class="rseg">'+seg+'</div><div>'+(items||'<div class="empty">No items</div>')+'</div></div>';
  }).join('');
@@ -542,7 +542,7 @@ function renderRecon(m){
  [].forEach.call(box.querySelectorAll('[data-dec]'),function(b){b.addEventListener('click',function(){
   var k=b.dataset.k;if(rdec[k]===b.dataset.dec)delete rdec[k];else rdec[k]=b.dataset.dec;saveDec();renderRecon(m)})});
  function decText(){
-  var lab2={keep:'KEEP',del:'DELETE',ok:'CORRECT',bad:'WRONG'};
+  var lab2={keep:'Keep',del:'Delete',ok:'Correct',bad:'Wrong'};
   return 'Recon decisions (update ledger)\n'+Object.keys(rdec).sort().map(function(k){
    var p=k.split('|');return '- ['+lab2[rdec[k]]+'] '+p[0]+' '+p[1]+' '+p[2]+' NT$'+p[3]}).join('\n');
  }
