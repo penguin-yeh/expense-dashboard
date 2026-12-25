@@ -697,7 +697,7 @@ def kdf(pw, salt):
 
 def seal(key, data):
     iv = secrets.token_bytes(12)
-    return {"iv": b64(iv), "ct": b64(AESGCM(key).encrypt(iv, data, 沒有))}
+    return {"iv": b64(iv), "ct": b64(AESGCM(key).encrypt(iv, data, None))}
 
 
 def remember_salt(site_file):
