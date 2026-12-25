@@ -500,7 +500,7 @@ function renderBills(m){
  var B=(D.bills||[]).filter(function(b){return b.ym===m}),lab=parseInt(m.slice(5),10)+' 月帳單';
  $('bills').innerHTML=B.length?B.map(function(b){
   return '<div class="bill"><div class="top"><div><div class="is">'+esc(b.issuer)+'</div><div class="pd"><b style="color:var(--acc)">'+lab+'</b>・'+esc(b.period)+'</div></div><span class="chip '+b.tone+'">'+esc(b.status)+'</span></div>'+
-  '<div class="amt'+(b.total.indexOf('NT$')===0?'':' txt')+'">'+esc(b.total)+(b.extra?' <small style="font-size:.75rem;font-weight:400;color:var(--mute)">'+esc(b.extra)+'</small>':'')+'</div>'+
+  '<div class="amt'+(b.total.indexOf('NT$')===0?'':' txt')+'">'+esc(b.total).replace(/\n/g,'<br>')+(b.extra?' <small style="font-size:.75rem;font-weight:400;color:var(--mute)">'+esc(b.extra)+'</small>':'')+'</div>'+
   '<dl><dt>最低應繳</dt><dd>'+esc(b.min)+'</dd><dt>截止</dt><dd>'+esc(b.due)+'</dd><dt>扣繳</dt><dd>'+esc(b.autopay)+'</dd><dt>狀態</dt><dd>'+esc(b.paid)+'</dd></dl></div>'}).join(''):'<div class="empty" style="background:#fff;border:1px solid var(--line);border-radius:14px">這個月沒有帳單紀錄</div>';
  var n=(D.billNotes||{})[m]||'';$('bnote').textContent=n;$('bnote').style.display=n?'':'none';
 }
