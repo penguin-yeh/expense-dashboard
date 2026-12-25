@@ -326,6 +326,15 @@ tr.cur td{background:var(--acc2);font-weight:600}
 .rbar button.ghost{background:#fff;color:var(--mute);border:1px solid var(--line)}
 .ritem.decided{opacity:.75}
 @media (max-width:600px){.rdec{grid-column:2/-1}}
+
+.cmp{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;text-align:center;min-width:170px}
+.cmp .side{background:#f7f5f0;border:1px solid var(--line);border-radius:10px;padding:5px 8px}
+.cmp .side .k{font-size:.66rem;color:var(--mute);display:block}
+.cmp .side .v{font-weight:700;font-variant-numeric:tabular-nums;font-size:.92rem}
+.cmp .side.none .v{color:#b03a36}
+.cmp .vs{font-size:.72rem;color:var(--mute);font-weight:700}
+.cmp .diff{grid-column:1/-1;font-size:.74rem;font-weight:700;color:#9a6206}
+@media (max-width:600px){.cmp{grid-column:2/-1;min-width:0}}
 .note{font-size:.85rem;color:var(--mute);margin-top:12px}
 .filters{display:grid;grid-template-columns:1fr 1.6fr auto;gap:10px;margin:14px 0 6px}
 .filters select,.filters input{font:inherit;font-size:16px;width:100%;padding:8px 10px;border:1px solid #cfe0d8;border-radius:10px;background:#fff;color:var(--ink)}
@@ -506,7 +515,9 @@ function renderRecon(m){
    var k=decKey(r,i),d=rdec[k]||'';
    var btns=[['keep','留','on-keep'],['del','刪','on-del'],['ok','正確','on-ok'],['bad','不正確','on-bad']].map(function(x){
     return '<button type="button" data-dec="'+x[0]+'" data-k="'+esc(k)+'" class="'+(d===x[0]?x[2]:'')+'">'+x[1]+'</button>'}).join('');
-   return '<div class="ritem '+i.status+(d?' decided':'')+'"><div class="rd">'+md(i.date)+'</div><div class="rm">'+esc(i.merchant)+(i.note?'<span class="rn">'+esc(i.note)+'</span>':'')+'</div><div class="ra">'+fmt(i.amount)+'</div><span class="st '+i.status+'">'+lab[i.status]+'</span><div class="rdec" style="grid-column:2/-1">'+btns+'</div></div>'}).join('');
+   var sa=(i.statement_amount===undefined?i.amount:i.statement_amount),la=(i.ledger_amount===undefined?i.amount:i.ledger_amount);
+   var cmp='<div class="cmp"><div class="side'+(sa===null?' none':'')+'"><span class="k">帳單金額</span><span class="v">'+(sa===null?'— 沒有':fmt(sa))+'</span></div><div class="vs">vs</div><div class="side'+(la===null?' none':'')+'"><span class="k">帳本金額</span><span class="v">'+(la===null?'— 沒有':fmt(la))+'</span></div>'+((sa!==null&&la!==null&&sa!==la)?'<div class="diff">差 '+fmt(Math.abs(sa-la))+'</div>':'')+'</div>';
+   return '<div class="ritem '+i.status+(d?' decided':'')+'"><div class="rd">'+md(i.date)+'</div><div class="rm">'+esc(i.merchant)+(i.note?'<span class="rn">'+esc(i.note)+'</span>':'')+'</div>'+cmp+'<span class="st '+i.status+'">'+lab[i.status]+'</span><div class="rdec" style="grid-column:2/-1">'+btns+'</div></div>'}).join('');
   return '<div class="recon"><div class="rtop"><div><div class="ris">'+esc(r.issuer)+'・'+parseInt(r.ym.slice(5),10)+' 月帳單對帳</div><div class="rpd">'+esc(r.period||'')+(r.checked?'・對帳日 '+esc(r.checked):'')+'</div></div><span class="chip '+(totalMatch?'ok':'warn')+'">'+(totalMatch?'總金額 MATCH ✓':'總金額不 MATCH')+'</span></div>'
   +'<div class="rtotal"><div class="rt"><div class="k">帳單總金額</div><div class="v">'+fmt(r.statement_total)+'</div></div>'
   +'<div class="rt '+(totalMatch?'matchbox':'badbox')+'"><div class="k">逐筆解析合計</div><div class="v">'+fmt(r.parsed_total!==undefined?r.parsed_total:r.statement_total)+'</div></div>'
