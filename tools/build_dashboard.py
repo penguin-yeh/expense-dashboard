@@ -315,7 +315,7 @@ tr.cur td{background:var(--acc2);font-weight:600}
 .st.match{background:#dff2e8;color:#14634c}.st.mismatch{background:#fdeeda;color:#9a6206}.st.not_found{background:#e9e1f5;color:#5b4390}.st.extra{background:#fbe3e1;color:#b03a36}
 @media (max-width:600px){.ritem{grid-template-columns:3em minmax(0,1fr) auto}.ritem .st{grid-column:2;justify-self:start}}
 
-.rdec{display:flex;gap:5px;flex-wrap:wrap}
+.rdec{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
 .rdec button{font:inherit;font-size:.74rem;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;cursor:pointer;color:var(--mute)}
 .rdec button.on-keep{background:#dff2e8;color:#14634c;border-color:#9fd4ba;font-weight:700}
 .rdec button.on-del{background:#fbe3e1;color:#b03a36;border-color:#eda9a5;font-weight:700}
@@ -343,7 +343,7 @@ tr.cur td{background:var(--acc2);font-weight:600}
 .rlegend .lg .n{float:right;font-size:1.05rem;font-weight:700;color:var(--ink)}
 .lg.match{border-left-color:#2f8f74}.lg.not_found{border-left-color:#7b5ea7}.lg.mismatch{border-left-color:#e8a13a}.lg.extra{border-left-color:#d9534f}
 
-.rnote{display:flex;gap:6px;margin-top:6px}
+.rnote{display:inline-flex;flex:1;min-width:220px}
 .rnote input{flex:1;font:inherit;font-size:.85rem;border:1px solid #f0cd8f;border-radius:10px;padding:7px 10px;background:#fffdf6;color:var(--ink)}
 .note{font-size:.85rem;color:var(--mute);margin-top:12px}
 .filters{display:grid;grid-template-columns:1fr 1.6fr auto;gap:10px;margin:14px 0 6px}
@@ -528,8 +528,8 @@ function renderRecon(m){
     return '<button type="button" data-dec="'+x[0]+'" data-k="'+esc(k)+'" class="'+(d===x[0]?x[2]:'')+'">'+x[1]+'</button>'}).join('');
    var sa=(i.statement_amount===undefined?i.amount:i.statement_amount),la=(i.ledger_amount===undefined?i.amount:i.ledger_amount);
    var cmp='<div class="cmp"><div class="side'+(sa===null?' none':'')+'"><span class="k">帳單金額</span><span class="v">'+(sa===null?'沒有':fmt(sa))+'</span></div><div class="vs">vs</div><div class="side'+(la===null?' none':'')+'"><span class="k">帳本金額</span><span class="v">'+(la===null?'沒有':fmt(la))+'</span></div>'+((sa!==null&&la!==null&&sa!==la)?'<div class="diff">差 '+fmt(Math.abs(sa-la))+'</div>':'')+'</div>';
-   var noteBox=(d==='bad')?'<div class="rnote" style="grid-column:2/-1"><input type="text" data-note="'+esc(k)+'" placeholder="哪裡不正確？例如金額應該是 500、商家打錯、這不是我刷的" value="'+esc(rnotes[k]||'')+'"></div>':'';
-   return '<div class="ritem '+i.status+(d?' decided':'')+'"><div class="rd">'+md(i.date)+'</div><div class="rm">'+esc(i.merchant)+(i.note?'<span class="rn">'+esc(i.note)+'</span>':'')+'</div>'+cmp+'<span class="st '+i.status+'">'+lab[i.status]+'</span><div class="rdec" style="grid-column:2/-1">'+btns+'</div>'+noteBox+'</div>'}).join('');
+   var noteBox=(d==='bad')?'<span class="rnote"><input type="text" data-note="'+esc(k)+'" placeholder="哪裡不正確？例如金額應該是 500、商家打錯、這不是我刷的" value="'+esc(rnotes[k]||'')+'"></span>':'';
+   return '<div class="ritem '+i.status+(d?' decided':'')+'"><div class="rd">'+md(i.date)+'</div><div class="rm">'+esc(i.merchant)+(i.note?'<span class="rn">'+esc(i.note)+'</span>':'')+'</div>'+cmp+'<span class="st '+i.status+'">'+lab[i.status]+'</span><div class="rdec" style="grid-column:2/-1">'+btns+noteBox+'</div></div>'}).join('');
   return '<div class="recon"><div class="rtop"><div><div class="ris">'+esc(r.issuer)+'・'+parseInt(r.ym.slice(5),10)+' 月帳單對帳</div><div class="rpd">'+esc(r.period||'')+(r.checked?'・對帳日 '+esc(r.checked):'')+'</div></div><span class="chip '+(totalMatch?'ok':'warn')+'">'+(totalMatch?'總金額對得上 ✓':'總金額對不上')+'</span></div>'
   +'<div class="rtotal"><div class="rt"><div class="k">帳單總金額</div><div class="v">'+fmt(r.statement_total)+'</div></div>'
   +'<div class="rt '+(totalMatch?'matchbox':'badbox')+'"><div class="k">逐筆解析合計</div><div class="v">'+fmt(r.parsed_total!==undefined?r.parsed_total:r.statement_total)+'</div></div>'
