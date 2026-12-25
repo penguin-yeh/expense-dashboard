@@ -31,6 +31,7 @@ CAT_COLORS = {"餐飲": "#e87842", "交通": "#4285f4", "購物": "#ab47bc", "�
 # Personal notes live in the encrypted data bundle (notes.json), never in this public file.
 EXTRA_WATCH = []
 BILL_NOTES = {}
+RECON = []
 MON = {m: i + 1 for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split())}
 
 
@@ -290,6 +291,29 @@ tr.cur td{background:var(--acc2);font-weight:600}
 .bill dt{color:var(--mute)}.bill dd{margin:0;word-break:break-word}
 .chip{font-size:.72rem;padding:2px 9px;border-radius:999px;font-weight:600;white-space:nowrap}
 .chip.ok{background:var(--acc2);color:var(--acc)}.chip.warn{background:var(--warnbg);color:var(--warn)}
+
+.recon{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:14px;box-shadow:0 2px 10px rgba(40,40,60,.04)}
+.recon .rtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.recon .ris{font-weight:700;font-size:1.02rem}.recon .rpd{font-size:.8rem;color:var(--mute)}
+.recon .rtotal{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.recon .rt{background:#f7f5f0;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.recon .rt .k{font-size:.72rem;color:var(--mute);letter-spacing:.04em}
+.recon .rt .v{font-weight:700;font-size:1.15rem;font-variant-numeric:tabular-nums;margin-top:2px}
+.recon .rt.matchbox{background:#eef7f2;border-color:#cfe6da}.recon .rt.matchbox .v{color:var(--acc)}
+.recon .rt.badbox{background:#fdf0ec;border-color:#f3d2c4}.recon .rt.badbox .v{color:#c0392b}
+.rseg{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.rseg button{font:inherit;font-size:.82rem;border:1px solid #cfe0d8;background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--mute)}
+.rseg button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.ritem{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;padding:9px 10px;border-bottom:1px solid var(--line);border-left:4px solid transparent;border-radius:6px}
+.ritem:last-child{border-bottom:0}
+.ritem.match{border-left-color:#2f8f74}.ritem.mismatch{border-left-color:#e8a13a;background:#fffaf0}.ritem.not_found{border-left-color:#d9534f;background:#fdf3f2}
+.ritem .rd{color:var(--mute);font-size:.82rem;font-variant-numeric:tabular-nums}
+.ritem .rm{min-width:0;font-size:.92rem;overflow-wrap:anywhere}
+.ritem .rn{display:block;font-size:.74rem;color:var(--mute);margin-top:1px}
+.ritem .ra{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st{font-size:.7rem;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;letter-spacing:.03em}
+.st.match{background:#dff2e8;color:#14634c}.st.mismatch{background:#fdeeda;color:#9a6206}.st.not_found{background:#fbe3e1;color:#b03a36}
+@media (max-width:600px){.ritem{grid-template-columns:3em minmax(0,1fr) auto}.ritem .st{grid-column:2;justify-self:start}}
 .note{font-size:.85rem;color:var(--mute);margin-top:12px}
 .filters{display:grid;grid-template-columns:1fr 1.6fr auto;gap:10px;margin:14px 0 6px}
 .filters select,.filters input{font:inherit;font-size:16px;width:100%;padding:8px 10px;border:1px solid #cfe0d8;border-radius:10px;background:#fff;color:var(--ink)}
@@ -433,7 +457,7 @@ function renderMonth(){
  // months table highlight
  [].forEach.call(document.querySelectorAll('[data-m]'),function(el){el.classList.toggle('cur',el.dataset.m===m)});
  [].forEach.call(document.querySelectorAll('.mbar'),function(el){el.style.background=el.dataset.m===m?'var(--acc)':'var(--acc3)'});
- renderBills(m);
+ renderBills(m);renderRecon(m);
  $('txh').textContent=dayOn?(md(day)+' 明細'):(mlabel(m)+' 明細');
  sel.value=m;$('prev').disabled=mi===0;$('next').disabled=mi===MONTHS.length-1;
  document.title='記帳小幫手：消費儀表板 · '+(dayOn?md(day):mlabel(m));
@@ -448,6 +472,30 @@ function renderBills(m){
   '<div class="amt'+(b.total.indexOf('NT$')===0?'':' txt')+'">'+esc(b.total)+(b.extra?' <small style="font-size:.75rem;font-weight:400;color:var(--mute)">'+esc(b.extra)+'</small>':'')+'</div>'+
   '<dl><dt>最低應繳</dt><dd>'+esc(b.min)+'</dd><dt>截止</dt><dd>'+esc(b.due)+'</dd><dt>扣繳</dt><dd>'+esc(b.autopay)+'</dd><dt>狀態</dt><dd>'+esc(b.paid)+'</dd></dl></div>'}).join(''):'<div class="empty" style="background:#fff;border:1px solid var(--line);border-radius:14px">這個月沒有帳單紀錄</div>';
  var n=(D.billNotes||{})[m]||'';$('bnote').textContent=n;$('bnote').style.display=n?'':'none';
+}
+
+var reconFilter='all';
+function renderRecon(m){
+ var box=$('recon');if(!box)return;
+ var list=(D.recon||[]).filter(function(r){return r.ym===m});
+ if(!list.length){box.innerHTML='<div class="empty" style="background:#fff;border:1px solid var(--line);border-radius:14px">這個月還沒有對帳紀錄</div>';return}
+ box.innerHTML=list.map(function(r,ri){
+  var c={match:0,mismatch:0,not_found:0};r.items.forEach(function(i){c[i.status]++});
+  var ledger=r.items.reduce(function(s,i){return s+i.amount},0);
+  var totalMatch=(r.parsed_total===undefined||r.parsed_total===r.statement_total);
+  var lab={match:'✓ MATCH',mismatch:'⚠ 不 MATCH',not_found:'✕ NOT FOUND'};
+  var seg=[['all','全部 '+r.items.length],['match','✓ Match '+c.match],['mismatch','⚠ 不 match '+c.mismatch],['not_found','✕ Not found '+c.not_found]].map(function(x){
+   return '<button type="button" data-rf="'+x[0]+'" class="'+(reconFilter===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('');
+  var items=r.items.filter(function(i){return reconFilter==='all'||i.status===reconFilter}).map(function(i){
+   return '<div class="ritem '+i.status+'"><div class="rd">'+md(i.date)+'</div><div class="rm">'+esc(i.merchant)+(i.note?'<span class="rn">'+esc(i.note)+'</span>':'')+'</div><div class="ra">'+fmt(i.amount)+'</div><span class="st '+i.status+'">'+lab[i.status]+'</span></div>'}).join('');
+  return '<div class="recon"><div class="rtop"><div><div class="ris">'+esc(r.issuer)+'・'+parseInt(r.ym.slice(5),10)+' 月帳單對帳</div><div class="rpd">'+esc(r.period||'')+(r.checked?'・對帳日 '+esc(r.checked):'')+'</div></div><span class="chip '+(totalMatch?'ok':'warn')+'">'+(totalMatch?'總金額 MATCH ✓':'總金額不 MATCH')+'</span></div>'
+  +'<div class="rtotal"><div class="rt"><div class="k">帳單總金額</div><div class="v">'+fmt(r.statement_total)+'</div></div>'
+  +'<div class="rt '+(totalMatch?'matchbox':'badbox')+'"><div class="k">逐筆解析合計</div><div class="v">'+fmt(r.parsed_total!==undefined?r.parsed_total:r.statement_total)+'</div></div>'
+  +'<div class="rt"><div class="k">帳本此期合計（含分攤自付額）</div><div class="v">'+fmt(ledger)+'</div></div>'
+  +'<div class="rt"><div class="k">差額（分攤／小額等已標記）</div><div class="v">'+fmt(ledger-r.statement_total)+'</div></div></div>'
+  +'<div class="rseg">'+seg+'</div><div>'+(items||'<div class="empty">這個狀態沒有項目</div>')+'</div></div>';
+ }).join('');
+ [].forEach.call(box.querySelectorAll('[data-rf]'),function(b){b.addEventListener('click',function(){reconFilter=b.dataset.rf;renderRecon(m)})});
 }
 function renderTx(){
  var m=MONTHS[mi],nd=q.trim().toLowerCase(),dayOn=!!(day&&day.slice(0,7)===m);
@@ -549,7 +597,7 @@ def build():
             watch.append(f"{int(t[0][5:7])}/{int(t[0][8:])} {t[1]} 金額未知，等對帳單補上。")
 
 
-    data = {"rows": rows, "cats": CATS, "colors": CAT_COLORS, "bills": bills, "billNotes": BILL_NOTES}
+    data = {"rows": rows, "cats": CATS, "colors": CAT_COLORS, "bills": bills, "billNotes": BILL_NOTES, "recon": RECON}
     built = datetime.now(ZoneInfo("Asia/Taipei")).strftime("%Y/%m/%d %H:%M")
     page = f"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -569,6 +617,7 @@ def build():
 <div class="card"><h3>月份對照</h3><table><thead><tr><th>月份</th><th class="r">筆數</th><th class="r">合計</th><th class="r">與上月差</th></tr></thead><tbody id="mtable"></tbody></table></div></div></section>
 <section class="sec"><h2><span class="ic">⚠️</span>要注意</h2><div class="watch" style="margin-top:14px"><ul>{''.join('<li>'+e(w)+'</li>' for w in watch)}</ul></div></section>
 <section class="sec"><h2><span class="ic">🧾</span>帳單<span class="cap">狀態截至 {e(asof.replace('-', '/'))}</span></h2><div class="bills" id="bills"></div><p class="note" id="bnote"></p></section>
+<section class="sec"><h2><span class="ic">🔍</span>對帳<span class="cap">逐筆狀態與總金額</span></h2><div id="recon"></div></section>
 <section class="sec"><h2><span class="ic">📝</span><span id="txh">明細</span></h2>
 <div class="filters"><select id="fcat" aria-label="分類"></select><input id="fq" type="search" placeholder="搜尋商家或付款方式" aria-label="搜尋"><div class="seg"><button type="button" class="on" data-s="date">依日期</button><button type="button" data-s="amount">依金額</button></div></div>
 <div class="count" id="count"></div><div class="txs" id="txs"></div></section>
@@ -704,6 +753,7 @@ def main():
         EXTRA_WATCH = list(notes.get("extra_watch") or [])
         BILL_NOTES = dict(notes.get("bill_notes") or {})
         CARDS.update(notes.get("cards") or {})
+        RECON.extend(notes.get("recon") or [])
     pw = os.environ.get("DASHBOARD_PASSWORD", "")
     if not pw:
         sys.exit("DASHBOARD_PASSWORD is not set; refusing to build")
