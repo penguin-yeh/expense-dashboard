@@ -542,8 +542,8 @@ function renderRecon(m){
  [].forEach.call(box.querySelectorAll('[data-dec]'),function(b){b.addEventListener('click',function(){
   var k=b.dataset.k;if(rdec[k]===b.dataset.dec)delete rdec[k];else rdec[k]=b.dataset.dec;saveDec();renderRecon(m)})});
  function decText(){
-  var lab2={keep:'留',del:'刪',ok:'正確',bad:'不正確'};
-  return '對帳決定（請照此更新帳本）\n'+Object.keys(rdec).sort().map(function(k){
+  var lab2={keep:'KEEP',del:'DELETE',ok:'CORRECT',bad:'WRONG'};
+  return 'Recon decisions (update ledger)\n'+Object.keys(rdec).sort().map(function(k){
    var p=k.split('|');return '- ['+lab2[rdec[k]]+'] '+p[0]+' '+p[1]+' '+p[2]+' NT$'+p[3]}).join('\n');
  }
  var sb=box.querySelector('[data-send]');if(sb)sb.addEventListener('click',function(){
