@@ -314,6 +314,18 @@ tr.cur td{background:var(--acc2);font-weight:600}
 .st{font-size:.7rem;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;letter-spacing:.03em}
 .st.match{background:#dff2e8;color:#14634c}.st.mismatch{background:#fdeeda;color:#9a6206}.st.not_found{background:#e9e1f5;color:#5b4390}.st.extra{background:#fbe3e1;color:#b03a36}
 @media (max-width:600px){.ritem{grid-template-columns:3em minmax(0,1fr) auto}.ritem .st{grid-column:2;justify-self:start}}
+
+.rdec{display:flex;gap:5px;flex-wrap:wrap}
+.rdec button{font:inherit;font-size:.74rem;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;cursor:pointer;color:var(--mute)}
+.rdec button.on-keep{background:#dff2e8;color:#14634c;border-color:#9fd4ba;font-weight:700}
+.rdec button.on-del{background:#fbe3e1;color:#b03a36;border-color:#eda9a5;font-weight:700}
+.rdec button.on-ok{background:#e3ecfd;color:#2b4c9a;border-color:#a9c0ef;font-weight:700}
+.rdec button.on-bad{background:#fdeeda;color:#9a6206;border-color:#f0cd8f;font-weight:700}
+.rbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 4px;padding:10px 12px;background:#f7f5f0;border:1px dashed #d8d2c4;border-radius:12px;font-size:.85rem}
+.rbar button{font:inherit;font-size:.85rem;border:0;border-radius:999px;padding:7px 16px;cursor:pointer;background:var(--acc);color:#fff;font-weight:600}
+.rbar button.ghost{background:#fff;color:var(--mute);border:1px solid var(--line)}
+.ritem.decided{opacity:.75}
+@media (max-width:600px){.rdec{grid-column:2/-1}}
 .note{font-size:.85rem;color:var(--mute);margin-top:12px}
 .filters{display:grid;grid-template-columns:1fr 1.6fr auto;gap:10px;margin:14px 0 6px}
 .filters select,.filters input{font:inherit;font-size:16px;width:100%;padding:8px 10px;border:1px solid #cfe0d8;border-radius:10px;background:#fff;color:var(--ink)}
@@ -475,6 +487,10 @@ function renderBills(m){
 }
 
 var reconFilter='all';
+var rdec={};try{rdec=JSON.parse(localStorage.getItem('recon-decisions')||'{}')}catch(_){}
+function saveDec(){try{localStorage.setItem('recon-decisions',JSON.stringify(rdec))}catch(_){}}
+function decKey(r,i){return r.ym+'|'+i.date+'|'+i.merchant+'|'+i.amount}
+
 function renderRecon(m){
  var box=$('recon');if(!box)return;
  var list=(D.recon||[]).filter(function(r){return r.ym===m});
@@ -487,15 +503,34 @@ function renderRecon(m){
   var seg=[['all','全部 '+r.items.length],['match','✓ Match '+c.match],['mismatch','⚠ 不 match '+c.mismatch],['not_found','◐ Not found（帳單有帳本沒有）'+c.not_found],['extra','✕ 帳本多出（帳單沒有）'+c.extra]].map(function(x){
    return '<button type="button" data-rf="'+x[0]+'" class="'+(reconFilter===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('');
   var items=r.items.filter(function(i){return reconFilter==='all'||i.status===reconFilter}).map(function(i){
-   return '<div class="ritem '+i.status+'"><div class="rd">'+md(i.date)+'</div><div class="rm">'+esc(i.merchant)+(i.note?'<span class="rn">'+esc(i.note)+'</span>':'')+'</div><div class="ra">'+fmt(i.amount)+'</div><span class="st '+i.status+'">'+lab[i.status]+'</span></div>'}).join('');
+   var k=decKey(r,i),d=rdec[k]||'';
+   var btns=[['keep','留','on-keep'],['del','刪','on-del'],['ok','正確','on-ok'],['bad','不正確','on-bad']].map(function(x){
+    return '<button type="button" data-dec="'+x[0]+'" data-k="'+esc(k)+'" class="'+(d===x[0]?x[2]:'')+'">'+x[1]+'</button>'}).join('');
+   return '<div class="ritem '+i.status+(d?' decided':'')+'"><div class="rd">'+md(i.date)+'</div><div class="rm">'+esc(i.merchant)+(i.note?'<span class="rn">'+esc(i.note)+'</span>':'')+'</div><div class="ra">'+fmt(i.amount)+'</div><span class="st '+i.status+'">'+lab[i.status]+'</span><div class="rdec" style="grid-column:2/-1">'+btns+'</div></div>'}).join('');
   return '<div class="recon"><div class="rtop"><div><div class="ris">'+esc(r.issuer)+'・'+parseInt(r.ym.slice(5),10)+' 月帳單對帳</div><div class="rpd">'+esc(r.period||'')+(r.checked?'・對帳日 '+esc(r.checked):'')+'</div></div><span class="chip '+(totalMatch?'ok':'warn')+'">'+(totalMatch?'總金額 MATCH ✓':'總金額不 MATCH')+'</span></div>'
   +'<div class="rtotal"><div class="rt"><div class="k">帳單總金額</div><div class="v">'+fmt(r.statement_total)+'</div></div>'
   +'<div class="rt '+(totalMatch?'matchbox':'badbox')+'"><div class="k">逐筆解析合計</div><div class="v">'+fmt(r.parsed_total!==undefined?r.parsed_total:r.statement_total)+'</div></div>'
   +'<div class="rt"><div class="k">帳本此期合計（含分攤自付額）</div><div class="v">'+fmt(ledger)+'</div></div>'
   +'<div class="rt"><div class="k">差額（分攤／小額等已標記）</div><div class="v">'+fmt(ledger-r.statement_total)+'</div></div></div>'
+  +'<div class="rbar"><span>已標記 <b>'+Object.keys(rdec).length+'</b> 筆決定（留／刪／正確／不正確）</span><button type="button" data-send="1">送出給 Muse 更新帳本</button><button type="button" class="ghost" data-copy="1">複製決定清單</button><button type="button" class="ghost" data-clear="1">清除標記</button></div>'
   +'<div class="rseg">'+seg+'</div><div>'+(items||'<div class="empty">這個狀態沒有項目</div>')+'</div></div>';
  }).join('');
  [].forEach.call(box.querySelectorAll('[data-rf]'),function(b){b.addEventListener('click',function(){reconFilter=b.dataset.rf;renderRecon(m)})});
+ [].forEach.call(box.querySelectorAll('[data-dec]'),function(b){b.addEventListener('click',function(){
+  var k=b.dataset.k;if(rdec[k]===b.dataset.dec)delete rdec[k];else rdec[k]=b.dataset.dec;saveDec();renderRecon(m)})});
+ function decText(){
+  var lab2={keep:'留',del:'刪',ok:'正確',bad:'不正確'};
+  return '對帳決定（請照此更新帳本）\n'+Object.keys(rdec).sort().map(function(k){
+   var p=k.split('|');return '- ['+lab2[rdec[k]]+'] '+p[0]+' '+p[1]+' '+p[2]+' NT$'+p[3]}).join('\n');
+ }
+ var sb=box.querySelector('[data-send]');if(sb)sb.addEventListener('click',function(){
+  if(!Object.keys(rdec).length){alert('還沒標記任何一筆');return}
+  location.href='mailto:penguinyeh@muse.ai?subject='+encodeURIComponent('對帳決定')+'&body='+encodeURIComponent(decText())});
+ var cb=box.querySelector('[data-copy]');if(cb)cb.addEventListener('click',function(){
+  if(!Object.keys(rdec).length){alert('還沒標記任何一筆');return}
+  if(navigator.clipboard)navigator.clipboard.writeText(decText()).then(function(){cb.textContent='已複製 ✓'})});
+ var cl=box.querySelector('[data-clear]');if(cl)cl.addEventListener('click',function(){rdec={};saveDec();renderRecon(m)});
+
 }
 function renderTx(){
  var m=MONTHS[mi],nd=q.trim().toLowerCase(),dayOn=!!(day&&day.slice(0,7)===m);
