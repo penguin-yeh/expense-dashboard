@@ -88,7 +88,7 @@ def load_rows():
     with open(os.path.join(DATA, "ledger.csv"), encoding="utf-8-sig") as fh:
         for r in csv.DictReader(fh):
             a = r["amount"].strip()
-            rows.append([r["date"], mask(strip_cards(r["merchant"])), float(a) if a else 沒有,
+            rows.append([r["date"], mask(strip_cards(r["merchant"])), float(a) if a else None,
                          r["currency"] or "TWD", r["category"] if r["category"] in CATS else "其他",
                          pay_label(r["payment_method"])])
     rows.sort(key=lambda t: t[0])
@@ -114,7 +114,7 @@ def zh(s):
 
 
 def _fmt_nt(v):
-    if v is 沒有:
+    if v is None:
         return "金額待確認"
     if isinstance(v, (int, float)):
         return "NT$" + f"{int(v):,}"
@@ -161,9 +161,9 @@ def load_bills():
             st, tone = "待自動扣款", "warn"
         else:
             st, tone = "待繳", "warn"
-        if amount is 沒有 and amount_text:
+        if amount is None and amount_text:
             total, extra = amount_text, ""
-        elif amount is 沒有:
+        elif amount is None:
             total, extra = "金額待確認", ""
         else:
             total, extra = _fmt_nt(amount), amount_text
@@ -183,7 +183,7 @@ def load_bills():
             paid_disp = "尚未扣款"
         else:
             paid_disp = "未繳"
-        min_disp = "—" if minimum is 沒有 else _fmt_nt(minimum)
+        min_disp = "—" if minimum is None else _fmt_nt(minimum)
         bills.append({
             "ym": ym, "issuer": issuer, "period": period, "total": total, "extra": extra,
             "min": min_disp, "due": _fmt_due(due_iso, due_approx) if due_iso else "—",
@@ -516,7 +516,7 @@ function renderRecon(m){
   var ledger=r.items.reduce(function(s,i){return s+i.amount},0);
   var totalMatch=(r.parsed_total===undefined||r.parsed_total===r.statement_total);
   var lab={match:'✓ Match',mismatch:'⚠ Mismatch',not_found:'◐ Not found',extra:'✕ Extra'};
-  var seg=[['all','全部 '+r.items.length],['match','✓ Match '+c.match],['mismatch','⚠ Mismatch '+c.mismatch],['not_found','◐ Not found（帳單有帳本沒有）'+c.not_found],['extra','✕ Extra（帳單沒有）'+c.extra]].map(function(x){
+  var seg=[['all','全部 '+r.items.length],['match','✓ Match '+c.match],['mismatch','⚠ Mismatch '+c.mismatch],['not_found','◐ Not found '+c.not_found],['extra','✕ Extra '+c.extra]].map(function(x){
    return '<button type="button" data-rf="'+x[0]+'" class="'+(reconFilter===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('');
   var items=r.items.filter(function(i){return reconFilter==='all'||i.status===reconFilter}).map(function(i){
    var k=decKey(r,i),d=rdec[k]||'';
@@ -639,7 +639,7 @@ def build():
     rows = load_rows()
     bills, asof = load_bills()
     # watch notes (computed over the whole ledger)
-    twd = [t for t in rows if t[3] == "TWD" and t[2] is not 沒有]
+    twd = [t for t in rows if t[3] == "TWD" and t[2] is not None]
     kuro = [t for t in twd if re.search(r"KURO|WUTHERING", t[1], re.I)]
     fees = sum(t[2] for t in twd if "國外交易服務費" in t[1])
     watch = []
@@ -651,7 +651,7 @@ def build():
     if fees:
         watch.append(f"國外交易服務費累計 NT${fees:,.0f}。")
     for t in rows:
-        if t[2] is 沒有:
+        if t[2] is None:
             watch.append(f"{int(t[0][5:7])}/{int(t[0][8:])} {t[1]} 金額未知，等對帳單補上。")
 
 
