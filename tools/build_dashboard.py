@@ -335,6 +335,13 @@ tr.cur td{background:var(--acc2);font-weight:600}
 .cmp .vs{font-size:.72rem;color:var(--mute);font-weight:700}
 .cmp .diff{grid-column:1/-1;font-size:.74rem;font-weight:700;color:#9a6206}
 @media (max-width:600px){.cmp{grid-column:2/-1;min-width:0}}
+
+.rlegend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.rlegend .lg{border:1px solid var(--line);border-left:5px solid;border-radius:10px;padding:8px 10px;background:#fff}
+.rlegend .lg b{display:block;font-size:.88rem}
+.rlegend .lg span{font-size:.76rem;color:var(--mute);line-height:1.45;display:block;margin-top:2px}
+.rlegend .lg .n{float:right;font-size:1.05rem;font-weight:700;color:var(--ink)}
+.lg.match{border-left-color:#2f8f74}.lg.not_found{border-left-color:#7b5ea7}.lg.mismatch{border-left-color:#e8a13a}.lg.extra{border-left-color:#d9534f}
 .note{font-size:.85rem;color:var(--mute);margin-top:12px}
 .filters{display:grid;grid-template-columns:1fr 1.6fr auto;gap:10px;margin:14px 0 6px}
 .filters select,.filters input{font:inherit;font-size:16px;width:100%;padding:8px 10px;border:1px solid #cfe0d8;border-radius:10px;background:#fff;color:var(--ink)}
@@ -508,7 +515,7 @@ function renderRecon(m){
   var c={match:0,mismatch:0,not_found:0,extra:0};r.items.forEach(function(i){c[i.status]++});
   var ledger=r.items.reduce(function(s,i){return s+i.amount},0);
   var totalMatch=(r.parsed_total===undefined||r.parsed_total===r.statement_total);
-  var lab={match:'✓ MATCH',mismatch:'⚠ 不 MATCH',not_found:'◐ NOT FOUND・帳本缺',extra:'✕ 帳本多出'};
+  var lab={match:'✓ MATCH 對得上',mismatch:'⚠ 不 MATCH 對不齊',not_found:'◐ NOT FOUND 帳本缺',extra:'✕ 帳本多出'};
   var seg=[['all','全部 '+r.items.length],['match','✓ Match '+c.match],['mismatch','⚠ 不 match '+c.mismatch],['not_found','◐ Not found（帳單有帳本沒有）'+c.not_found],['extra','✕ 帳本多出（帳單沒有）'+c.extra]].map(function(x){
    return '<button type="button" data-rf="'+x[0]+'" class="'+(reconFilter===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('');
   var items=r.items.filter(function(i){return reconFilter==='all'||i.status===reconFilter}).map(function(i){
@@ -523,6 +530,11 @@ function renderRecon(m){
   +'<div class="rt '+(totalMatch?'matchbox':'badbox')+'"><div class="k">逐筆解析合計</div><div class="v">'+fmt(r.parsed_total!==undefined?r.parsed_total:r.statement_total)+'</div></div>'
   +'<div class="rt"><div class="k">帳本此期合計（含分攤自付額）</div><div class="v">'+fmt(ledger)+'</div></div>'
   +'<div class="rt"><div class="k">差額（分攤／小額等已標記）</div><div class="v">'+fmt(ledger-r.statement_total)+'</div></div></div>'
+  +'<div class="rlegend">'
+  +'<div class="lg match"><span class="n">'+c.match+'</span><b>✓ MATCH 對得上</b><span>帳單有、帳本也有，金額相同</span></div>'
+  +'<div class="lg not_found"><span class="n">'+c.not_found+'</span><b>◐ NOT FOUND 帳本缺</b><span>帳單有、帳本原本沒有，對帳補記</span></div>'
+  +'<div class="lg mismatch"><span class="n">'+c.mismatch+'</span><b>⚠ 不 MATCH 對不齊</b><span>兩邊都有，但金額／日期／付款方式不同</span></div>'
+  +'<div class="lg extra"><span class="n">'+c.extra+'</span><b>✕ 帳本多出</b><span>帳本有、帳單上沒有</span></div></div>'
   +'<div class="rbar"><span>已標記 <b>'+Object.keys(rdec).length+'</b> 筆決定（留／刪／正確／不正確）</span><button type="button" data-send="1">送出給 Muse 更新帳本</button><button type="button" class="ghost" data-copy="1">複製決定清單</button><button type="button" class="ghost" data-clear="1">清除標記</button></div>'
   +'<div class="rseg">'+seg+'</div><div>'+(items||'<div class="empty">這個狀態沒有項目</div>')+'</div></div>';
  }).join('');
